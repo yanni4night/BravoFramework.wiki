@@ -1,4 +1,30 @@
-# Roadmap
+# 理想前端架构
+
+_本架构仅适用于PHP环境_
+
+## 理想？
+ - 组件化/模块化开发 
+	 - 如何定义模块模块规范？
+	 - 难点在于前端模块包含JS、CSS、HTML甚至PHP多种语言
+ - 组件/模块解耦引用/依赖 
+	 - 是否需要严格版本化，它将带来很复杂和冗余的实现，但是能避免单一故障蔓延的问题，但是能避免单一故障蔓延的问题
+ - 静态资源智能打包 
+	 - 需要的统计信息（访问量、修改频次）从哪获取？
+	 - 效率如何保证？
+	 - 考虑留接口，短期不予实现
+ - 静态资源异步载入
+	 - 如何处理时间戳？需要个对应关系
+	 - JS对CSS有依赖，要连同CSS一同载入
+ - 支持模块继承
+	 - 如何处理PHP和JS双继承？
+ - 支持分块构建
+	 - 如何定义JS模块化规范？
+ - 前端模板
+	 - 模板片段如何实现与载体页面的解耦？
+ - 性能
+	 - 如何提升首屏指标
+
+# Topic
 1. [PHP模块化](https://github.com/yanni4night/BravoFramework/wiki/PHP%E6%A8%A1%E5%9D%97%E5%8C%96)
 2. [BigPipe](https://github.com/yanni4night/BravoFramework/wiki/BigPipe)
 3. [JS模块化](https://github.com/yanni4night/BravoFramework/wiki/JS%E6%A8%A1%E5%9D%97%E5%8C%96)
