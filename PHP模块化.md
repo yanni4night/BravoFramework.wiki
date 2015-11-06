@@ -1,145 +1,64 @@
-由于涉及到至少4种语言，考虑：它们能以一种整体的方式组织模块吗？
+首先讨论前端模块化，一个模块包括：
 
-参考 `npm package` 与 `bower package`，利用配置文件（\*.json）可以有效声明特性和依赖，也利于代码分析。但是，如果运行时不依赖该文件，则该文件难以做到正确维护，如果运行时读取该文件，无法保证效率。有一种方式是使用PHP开发一种机制在`编译`阶段将配置文件中的依赖注入PHP中，否则不能引用。但是这样又违背了之前的一个设计原则：*编译脚本不修改PHP逻辑*。
++ module.php
++ module.css
++ module.js
++ img
+  + module.png
+  + module.mp3
 
-妥协可以这样做：
 
-```php
-class Child extends Base{
-	
-	// 这部分由编译脚本生成
-	private $deps = array('module1', 'module2');
-	
-	function findModule($moduleName){
-		return $this->$deps[$moduleName];
-	}
-}
-```
+这里涉及到至少4种语言：PHP、HTML、CSS、JS，多种二进制资源：图片、Flash、视频、音频等，难点即是如此。
 
-即`编译`脚本不修改PHP逻辑，只注入数据。这样需要在书写的PHP类中预留一个空位用以正则识别，略丑。
+##### 问：它们能以一种整体的方式组织模块吗？
+##### 答：组织可以，调用则很难，因为PHP是运行在Server端，其余在Front端。后端的调用关系与前端不一定对应。那为什么把这四种代码组织在一起呢，而不是分别放在不同的目录层次下？其实也是可以的，但是放在一起的资源一般相关性比较大，易于人类维护。
 
-### 模块化（PHP）
-模块化方面，仍然以PHP作为主导，因此需要开发PHP模块化框架，同时也是运行时框架，同Tbview。
+##### 问：模块间的依赖如何声明？
 
-定义模块基类，所有自定义模块均需***显式***继承该类。
+##### 答：显式声明依赖的好处是，可以很容易分析各个模块之间的调用。参考 `npm package` 与 `bower package`，利用配置文件（\*.json）可以有效声明特性和依赖，也利于代码分析。但是，如果运行时不依赖该文件，则该文件难以做到正确维护，如果运行时读取该文件，无法保证效率。有一种方式是将依赖配置文件转换成PHP，即可在运行时放心读取。
+##### 有一个问题是，JS的依赖是否和PHP的依赖一致呢？答案是可以不一致，那是不是要写两份依赖配置文件呢。其实大可不必搞那么复杂，只要是依赖，不管PHP还是JS，那么都当做是模块的依赖即可。
 
-使用模板引擎分离PHP与HTML。
+下面讨论PHP模块化。
+
+PHP模块定义为某一基类的子类，所有自定义模块均需要***显式***继承该类。这样能让我们以类的方式编码。
 
 ```php
-/**
- * PHP 模块化类。
- * 
- * @class
- */
-abstract class Component {
 
-	private $smarty = new Smarty(); // 模板引擎
-	private $initialData = null;
-	
-	public function __construct($data) {
-		if(isset($data)){
-			$this->initialData = $data;
-		}
-	}
-	
-	/**
-	 * 获取模板文件。
-	 */
-	protected function getTplFile() {
-		return 'tpl.tpl';
-	}
-	
-	protected function getAbsTplFile(){
-		return dirname(__FILE__) . '/' . $this->getTplFIle();
-	}
-	
-	/**
-	 * 渲染模板需要的数据。
-	 */
-	protected function getTplData() {
-		return $this->initialData;
-	}
-	
-	/**
-	 * 核心输出接口。
-	 */
-	public function render() {
-		return $smarty->render($this->getAbsTplFile(), 
-				$this->getTplData());
-	}
-	
-	/**
-	 * 加载其它模块。
-	 */
-	public function load($componentName, $data) {
-		$componentClass = $this->findComponent($component);
-		$component = new $componentClass($data);
-		return $component->render();
-	}
-	
-	/**
-	 * 查找指定的模块返回类名。
-	 */
-	private function findComponent($componentName) {
-	// TODO
-	}
+class MyComponent extends BaseComponent {
+
 }
+
 ```
 
-并扩展模板引擎的指令，支持Component的调用：
+鉴于PHP代码中与HTML混写的失控，考虑采用老方案：`模板引擎`。
 
-```html
-<div>
-	{component name="componentName" data=data}
-</div>
+默认，模块渲染同名的tpl文件。
+```php
+
+abstract class BaseComponent {
+
+    public function display() {
+        return $engine->render($this->template, $this->data);
+    }
+
+}
+
 ```
 
-***模板***本身也可能有继承，但没有想到与PHP继承一致的解决方案。
+覆写 _display_ 方法来返回其它内容，比如，加载另一个PHP文件。
+
+考虑采用 [Twig](http://twig.sensiolabs.org/) 引擎，该语法跨语言，有许多 Python、Java 和 JS 的实现。
+
+模块之间是可以继承的，比如：
 
 ```php
-// Father/Father.php
-class FatherComponent extends Component {
-	
-	protected function getTplFile() {
-		return 'father.tpl';
-	}
-	
-	protected function getTplData() {
-		return array('name'=>'father');
-	}
-	
+
+includeComponent('MyComponent');
+
+class SubComponent extends MyComponent {
+
 }
+
 ```
 
-```html
-<!--father.tpl-->
-{block name="content"}
-<div>Father</div>
-{/block}
-```
-
-```php
-// Son/Son.php
-class SonComponent extends FatherComponent {
-	
-	protected function getTplFile() {
-		return 'son.tpl';
-	}
-	
-	protected function getTplData() {
-		return array('name'=>'son'，'parentTpl'=>parent::getAbsTplFile());
-	}
-	
-}
-```
-
-```html
-<!--son.tpl-->
-{extends file=parentTpl}
-{block name="content"}
-<div>Son</div>
-{/block}
-```
-这种tpl路径引用得不是十分优雅，不过总比使用『../Father/father.tpl』要好。
-
-JS也可能有继承，不过这取决于JS代码的继承实现方式，作为静态资源，JS的重点在于模块化规范。
+被继承的模块需要显式声明引入。
