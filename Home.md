@@ -24,6 +24,8 @@ _本架构仅适用于PHP环境_
  - 性能
 	 - 如何提升首屏指标
 
+自然辩证法告诉我们，『理想』架构并不理想，它是一个权衡各种利弊的矛盾统一体。
+
 # Topic
 1. [PHP模块化](https://github.com/yanni4night/BravoFramework/wiki/PHP%E6%A8%A1%E5%9D%97%E5%8C%96)
 2. [BigPipe](https://github.com/yanni4night/BravoFramework/wiki/BigPipe)
