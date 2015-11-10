@@ -53,7 +53,7 @@ abstract class BaseComponent {
 
 ```php
 
-includeComponent('MyComponent');
+Component::requireComponent('MyComponent');
 
 class SubComponent extends MyComponent {
 
